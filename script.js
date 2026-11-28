@@ -5,8 +5,11 @@ const library = {
         contentBase: "content/vol9/",
         imageBase: "images/vol9/",
         chapters: [
-            { id: "chapter-1", label: "অধ্যায় ১", file: "chapter-1.json" }
-            // ভলিউম ৯-এর বাকি অধ্যায় JSON করলে এখানে যুক্ত করো
+            // { id: "prologue", label: "প্রস্তাবনা", file: "vol9-prologue.json" },
+            // { id: "chapter-1", label: "অধ্যায় ১", file: "vol9-chapter-1-with-speakers.json" },
+            // { id: "chapter-2", label: "অধ্যায় ২", file: "vol9-chapter-2-with-speakers.json" },
+            // { id: "chapter-3", label: "অধ্যায় ৩", file: "vol9-chapter-3-with-speakers.json" },
+            { id: "chapter-4", label: "অধ্যায় ৪", file: "vol9-chapter-4-with-speakers.json" }
         ]
     },
     "vol10": {
@@ -14,11 +17,11 @@ const library = {
         contentBase: "content/vol10/",
         imageBase: "images/vol10/",
         chapters: [
-            { id: "prologue", label: "প্রস্তাবনা", file: "prologue.json" },
-            { id: "chapter-1", label: "অধ্যায় ১", file: "chapter-1-with-speakers.json" },
-            { id: "chapter-2", label: "অধ্যায় ২", file: "chapter-2-with-speakers.json" },
-            { id: "chapter-3", label: "অধ্যায় ৩", file: "chapter-3-with-speakers.json" },
-            { id: "chapter-4", label: "অধ্যায় ৪", file: "chapter-4-with-speakers.json" }
+            { id: "prologue", label: "প্রস্তাবনা", file: "vol10-prologue.json" },
+            { id: "chapter-1", label: "অধ্যায় ১", file: "vol10-chapter-1-with-speakers.json" },
+            { id: "chapter-2", label: "অধ্যায় ২", file: "vol10-chapter-2-with-speakers.json" },
+            { id: "chapter-3", label: "অধ্যায় ৩", file: "vol10-chapter-3-with-speakers.json" },
+            { id: "chapter-4", label: "অধ্যায় ৪", file: "vol10-chapter-4-with-speakers.json" }
         ]
     }
 };
@@ -34,6 +37,7 @@ let currentPage = 1;
 let totalPages = 1;
 let touchStartX = 0;
 let touchStartY = 0;
+let lastRenderedTotalPages = 0;
 
 function toBanglaDigit(num) {
     const bn = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
@@ -139,6 +143,10 @@ function createParagraphElement(p, volumeId) {
         img.addEventListener("load", () => {
             if (readMode === "page") recalculatePages(false);
         });
+        img.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openLightbox(img.src, p.caption || "");
+        });
         figure.appendChild(img);
 
         if (p.caption) {
@@ -183,16 +191,85 @@ function renderReader(paragraphs, volumeId) {
         }
         (section || reader).appendChild(createParagraphElement(p, volumeId));
     });
+    // চ্যাপ্টার শেষে "পরের অধ্যায়" কার্ড
+    const vol = getVolume(volumeId);
+    const idx = vol.chapters.findIndex(c => c.id === currentChapterId);
+    const endNav = document.createElement("div");
+    endNav.className = "chapter-end-nav";
+
+    if (idx >= 0 && idx < vol.chapters.length - 1) {
+        const nextCh = vol.chapters[idx + 1];
+        endNav.innerHTML = `<div class="chapter-end-label">এই অধ্যায় সমাপ্ত</div>
+            <button type="button" class="next-chapter-btn" onclick="stepChapter(1)">পরের অধ্যায়: ${nextCh.label} →</button>`;
+    } else {
+        endNav.innerHTML = `<div class="chapter-end-label">${vol.title} এখানেই সমাপ্ত</div>`;
+    }
+    reader.appendChild(endNav);
+}
+
+/* ===== বাম দিকের ভার্টিক্যাল প্রোগ্রেস বার ও স্ট্যাটাস আপডেট ===== */
+function jumpToEstimatedPage(pageNum) {
+    if (readMode === "page") {
+        goToPage(pageNum);
+    } else {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const targetY = Math.min(maxScroll, (pageNum - 1) * window.innerHeight);
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+}
+
+function renderVerticalProgress(total) {
+    const track = document.getElementById("vpTrack");
+    const tooltip = document.getElementById("vpTooltip");
+    if (!track || total === lastRenderedTotalPages) return;
+
+    lastRenderedTotalPages = total;
+    track.innerHTML = "";
+
+    for (let i = 1; i <= total; i++) {
+        const seg = document.createElement("div");
+        seg.className = "vp-segment";
+        seg.dataset.page = i;
+
+        seg.addEventListener("mouseenter", (e) => {
+            if (!tooltip) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            tooltip.textContent = `পৃষ্ঠা ${toBanglaDigit(i)}`;
+            tooltip.style.top = (rect.top + rect.height / 2) + "px";
+            tooltip.classList.add("visible");
+        });
+
+        seg.addEventListener("click", (e) => {
+            e.stopPropagation();
+            jumpToEstimatedPage(i);
+        });
+
+        track.appendChild(seg);
+    }
+
+    track.onmouseleave = () => {
+        if (tooltip) tooltip.classList.remove("visible");
+    };
+}
+
+function updateVerticalProgress(current, total) {
+    renderVerticalProgress(total);
+    const segments = document.querySelectorAll("#vpTrack .vp-segment");
+    segments.forEach((seg, idx) => {
+        const page = idx + 1;
+        seg.classList.toggle("is-read", page < current);
+        seg.classList.toggle("is-active", page === current);
+    });
 }
 
 function updateStatusUI(current, total, percent) {
-    const bar = document.getElementById("readingProgressBar");
     const pageEl = document.getElementById("pageIndicator");
     const percentEl = document.getElementById("percentIndicator");
     const prevBtn = document.getElementById("prevPageBtn");
     const nextBtn = document.getElementById("nextPageBtn");
 
-    if (bar) bar.style.width = percent + "%";
+    updateVerticalProgress(current, total);
+
     if (pageEl) pageEl.textContent = `পৃষ্ঠা ${toBanglaDigit(current)} / ${toBanglaDigit(total)}`;
     if (percentEl) percentEl.textContent = `${toBanglaDigit(percent)}%`;
     if (prevBtn) prevBtn.disabled = current <= 1;
@@ -342,6 +419,7 @@ async function loadChapterData(volumeId, chapterId) {
 async function selectChapter(volumeId, chapterId) {
     currentVolumeId = volumeId;
     currentChapterId = chapterId;
+    lastRenderedTotalPages = 0;
 
     const vol = getVolume(volumeId);
     const ch = getChapterObj(volumeId, chapterId);
@@ -413,6 +491,7 @@ function toggleFocusMode(forceState) {
     if (btn) btn.classList.toggle("active", on);
 
     if (readMode === "page") setTimeout(() => recalculatePages(true), 260);
+    syncSettingsLabels();
 }
 
 function toggleHighlights() {
@@ -424,6 +503,7 @@ function toggleHighlights() {
     }
     try { localStorage.setItem("highlights", off ? "off" : "on"); } catch (e) {}
     if (readMode === "page") setTimeout(() => recalculatePages(true), 50);
+    syncSettingsLabels();
 }
 
 function jumpToNextHighlight() {
@@ -457,6 +537,7 @@ function changeFontSize(delta) {
     document.documentElement.style.setProperty("--font-size", currentSize + "px");
     try { localStorage.setItem("reader_font_size", currentSize); } catch (e) {}
     if (readMode === "page") setTimeout(() => recalculatePages(true), 50);
+    syncSettingsLabels();
 }
 
 function toggleTheme() {
@@ -560,7 +641,7 @@ window.addEventListener("load", async () => {
     }, { passive: true });
 
     bookStage.addEventListener("click", (e) => {
-        if (e.target.closest("button, a, select, input")) return;
+        if (e.target.closest("button, a, select, input, img, .chapter-end-nav")) return;
         const x = e.clientX;
         const w = window.innerWidth;
 
@@ -581,4 +662,251 @@ window.addEventListener("load", async () => {
         : (Object.prototype.hasOwnProperty.call(library, savedVol) ? savedVol : DEFAULT_VOLUME);
 
     await selectVolume(initialVol, reqChapter);
+});
+
+/* ===== ইলাস্ট্রেশন লাইটবক্স ===== */
+function openLightbox(src, caption) {
+    const lb = document.getElementById("imageLightbox");
+    const img = document.getElementById("lightboxImg");
+    const cap = document.getElementById("lightboxCaption");
+    if (!lb || !img) return;
+
+    img.src = src;
+    img.classList.remove("zoomed");
+    cap.textContent = caption || "";
+    lb.classList.add("open");
+    lb.setAttribute("aria-hidden", "false");
+}
+
+function closeLightbox() {
+    const lb = document.getElementById("imageLightbox");
+    if (!lb) return;
+    lb.classList.remove("open");
+    lb.setAttribute("aria-hidden", "true");
+}
+
+document.addEventListener("click", (e) => {
+    if (e.target.id === "imageLightbox") closeLightbox();
+    if (e.target.id === "lightboxImg") e.target.classList.toggle("zoomed");
+    if (e.target.id === "bookmarkModal") toggleBookmarkModal(false);
+});
+
+/* ===== চ্যাপ্টার বুকমার্ক ===== */
+function getBookmarks() {
+    try { return JSON.parse(localStorage.getItem("reader_bookmarks") || "[]"); }
+    catch (e) { return []; }
+}
+
+function saveBookmarks(list) {
+    try { localStorage.setItem("reader_bookmarks", JSON.stringify(list)); } catch (e) {}
+}
+
+function toggleBookmarkModal(forceState) {
+    const modal = document.getElementById("bookmarkModal");
+    if (!modal) return;
+    const open = typeof forceState === "boolean"
+        ? modal.classList.toggle("open", forceState)
+        : modal.classList.toggle("open");
+    modal.setAttribute("aria-hidden", open ? "false" : "true");
+    if (open) renderBookmarks();
+}
+
+function addCurrentBookmark() {
+    const vol = getVolume(currentVolumeId);
+    const ch = getChapterObj(currentVolumeId, currentChapterId);
+    const list = getBookmarks();
+
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPercent = docHeight > 0 ? Math.min(100, Math.round((window.scrollY / docHeight) * 100)) : 0;
+    const pagePercent = Math.round((currentPage / totalPages) * 100);
+
+    const item = {
+        id: Date.now(),
+        volumeId: currentVolumeId,
+        volumeTitle: vol.title,
+        chapterId: currentChapterId,
+        chapterLabel: ch.label,
+        mode: readMode,
+        page: currentPage,
+        scrollY: window.scrollY,
+        percent: readMode === "page" ? pagePercent : scrollPercent
+    };
+
+    list.unshift(item);
+    saveBookmarks(list);
+    renderBookmarks();
+}
+
+function deleteBookmark(id) {
+    const list = getBookmarks().filter(b => b.id !== id);
+    saveBookmarks(list);
+    renderBookmarks();
+}
+
+async function jumpToBookmark(id) {
+    const bm = getBookmarks().find(b => b.id === id);
+    if (!bm) return;
+    toggleBookmarkModal(false);
+
+    if (bm.volumeId !== currentVolumeId) {
+        await selectVolume(bm.volumeId, bm.chapterId);
+    } else if (bm.chapterId !== currentChapterId) {
+        document.getElementById("chapterSelect").value = bm.chapterId;
+        updateChapterNav();
+        await selectChapter(bm.volumeId, bm.chapterId);
+    }
+
+    setTimeout(() => {
+        if (readMode === "page") {
+            const target = bm.mode === "page"
+                ? bm.page
+                : Math.max(1, Math.round((bm.percent / 100) * totalPages));
+            goToPage(target);
+        } else {
+            const targetY = bm.mode === "scroll"
+                ? bm.scrollY
+                : (bm.percent / 100) * (document.documentElement.scrollHeight - window.innerHeight);
+            window.scrollTo({ top: targetY, behavior: "smooth" });
+        }
+    }, 120);
+}
+
+function renderBookmarks() {
+    const ul = document.getElementById("bookmarkList");
+    if (!ul) return;
+    const list = getBookmarks();
+
+    if (!list.length) {
+        ul.innerHTML = '<li class="bm-empty">এখনো কোনো বুকমার্ক যোগ করা হয়নি।</li>';
+        return;
+    }
+
+    ul.innerHTML = list.map(bm => `
+        <li class="bm-item">
+            <div class="bm-item-info" onclick="jumpToBookmark(${bm.id})">
+                <strong>${bm.volumeTitle} — ${bm.chapterLabel}</strong>
+                <span>${bm.mode === "page" ? "পৃষ্ঠা " + toBanglaDigit(bm.page) : toBanglaDigit(bm.percent) + "% অবস্থান"}</span>
+            </div>
+            <button type="button" class="bm-del-btn" onclick="deleteBookmark(${bm.id})" title="মুছুন">✕</button>
+        </li>
+    `).join("");
+}
+
+// B চাপলে বুকমার্ক খোলা এবং Esc চাপলে লাইটবক্স/বুকমার্ক বন্ধ করা
+window.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+    if (e.key === "b" || e.key === "B") {
+        e.preventDefault();
+        toggleBookmarkModal();
+    } else if (e.key === "Escape") {
+        closeLightbox();
+        toggleBookmarkModal(false);
+    }
+});
+
+/* ===== সেটিংস ড্রয়ার, ৪টি থিম, ফন্ট, লাইন-হাইট ও অ্যানিমেশন ===== */
+const FONT_MAP = {
+    hind: "'Hind Siliguri', sans-serif",
+    serif: "'Noto Serif Bengali', serif",
+    tiro: "'Tiro Bangla', serif"
+};
+
+const THEME_META_COLOR = {
+    dark: "#0d0f14",
+    amoled: "#000000",
+    sepia: "#e4d8c3",
+    light: "#e9ecf1"
+};
+
+function toggleSettingsDrawer(forceState) {
+    const drawer = document.getElementById("settingsDrawer");
+    const backdrop = document.getElementById("settingsBackdrop");
+    const btn = document.getElementById("settingsButton");
+    if (!drawer || !backdrop) return;
+
+    const open = typeof forceState === "boolean"
+        ? drawer.classList.toggle("open", forceState)
+        : drawer.classList.toggle("open");
+
+    backdrop.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", open ? "false" : "true");
+    backdrop.setAttribute("aria-hidden", open ? "false" : "true");
+    if (btn) btn.classList.toggle("active", open);
+}
+
+function setTheme(themeName) {
+    const valid = ["dark", "amoled", "sepia", "light"].includes(themeName) ? themeName : "dark";
+    document.body.classList.remove("theme-amoled", "theme-sepia", "theme-light", "light-mode");
+    if (valid !== "dark") document.body.classList.add("theme-" + valid);
+
+    document.querySelectorAll(".theme-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.theme === valid);
+    });
+
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_META_COLOR[valid]);
+
+    try { localStorage.setItem("reader_theme", valid); } catch (e) {}
+}
+
+function setFontFamily(fontKey) {
+    const key = FONT_MAP[fontKey] ? fontKey : "hind";
+    document.documentElement.style.setProperty("--font-family", FONT_MAP[key]);
+    document.querySelectorAll("[data-font]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.font === key);
+    });
+    try { localStorage.setItem("reader_font_family", key); } catch (e) {}
+    if (readMode === "page") setTimeout(() => recalculatePages(true), 60);
+}
+
+function setLineHeight(val) {
+    const num = parseFloat(val) || 1.9;
+    document.documentElement.style.setProperty("--line-height", String(num));
+    document.querySelectorAll("[data-lh]").forEach(btn => {
+        btn.classList.toggle("active", parseFloat(btn.dataset.lh) === num);
+    });
+    try { localStorage.setItem("reader_line_height", String(num)); } catch (e) {}
+    if (readMode === "page") setTimeout(() => recalculatePages(true), 60);
+}
+
+function toggleAnimations(forceOff) {
+    const off = typeof forceOff === "boolean"
+        ? document.body.classList.toggle("no-anim", forceOff)
+        : document.body.classList.toggle("no-anim");
+    const label = document.getElementById("animStateText");
+    if (label) label.textContent = off ? "বন্ধ" : "স্বাভাবিক";
+    try { localStorage.setItem("reader_anim", off ? "off" : "on"); } catch (e) {}
+}
+
+function syncSettingsLabels() {
+    const fsLabel = document.getElementById("fontSizeValue");
+    if (fsLabel) fsLabel.textContent = `${toBanglaDigit(currentSize)} পিক্সেল`;
+
+    const hlLabel = document.getElementById("highlightStateText");
+    if (hlLabel) hlLabel.textContent = document.body.classList.contains("no-highlight") ? "বন্ধ" : "চালু";
+
+    const focusLabel = document.getElementById("focusStateText");
+    if (focusLabel) focusLabel.textContent = document.body.classList.contains("focus-mode") ? "চালু" : "বন্ধ";
+}
+
+// S চাপলে সেটিংস ড্রয়ার খোলা এবং Esc চাপলে বন্ধ করা
+window.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+    if (e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        toggleSettingsDrawer();
+    } else if (e.key === "Escape") {
+        toggleSettingsDrawer(false);
+    }
+});
+
+// পেজ লোড হলে সেটিংস রিস্টোর করা
+window.addEventListener("load", () => {
+    try {
+        setTheme(localStorage.getItem("reader_theme") || "dark");
+        setFontFamily(localStorage.getItem("reader_font_family") || "hind");
+        setLineHeight(localStorage.getItem("reader_line_height") || 1.9);
+        if (localStorage.getItem("reader_anim") === "off") toggleAnimations(true);
+    } catch (e) {}
+    syncSettingsLabels();
 });

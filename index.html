@@ -9,13 +9,15 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <div id="readingProgressBar" aria-hidden="true"></div>
+    <aside id="verticalProgress" class="vertical-progress" aria-label="পৃষ্ঠা প্রোগ্রেস বার">
+        <div id="vpTrack" class="vp-track"></div>
+        <div id="vpTooltip" class="vp-tooltip" aria-hidden="true"></div>
+    </aside>
 
     <nav class="dock" id="dock" aria-label="রিডার নিয়ন্ত্রণ">
         <div class="dock-panel volume-nav">
@@ -29,14 +31,9 @@
         </div>
 
         <div class="dock-panel dock-tools">
-            <button type="button" class="dock-btn dock-text" onclick="changeFontSize(-1)" title="লেখা ছোট করুন" aria-label="লেখা ছোট করুন">A−</button>
-            <button type="button" class="dock-btn dock-text" onclick="changeFontSize(1)" title="লেখা বড় করুন" aria-label="লেখা বড় করুন">A+</button>
             <button type="button" class="dock-btn" id="modeButton" onclick="toggleReadMode()" title="পেজ মোড চালু করুন (M)" aria-label="পেজ ও স্ক্রল মোড বদলান"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></button>
-            <button type="button" class="dock-btn" id="focusButton" onclick="toggleFocusMode()" title="ফোকাস মোড (F)" aria-label="ফোকাস মোড"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/></svg></button>
-            <button type="button" class="dock-btn" id="highlightButton" aria-pressed="true" onclick="toggleHighlights()" title="হাইলাইট বন্ধ করুন" aria-label="হাইলাইট চালু/বন্ধ"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l-5 5v4h4l5-5"/><path d="M14.5 5.5l4 4L10 18l-4-4z"/></svg></button>
-            <button type="button" class="dock-btn" onclick="jumpToNextHighlight()" title="পরের হাইলাইটে যান" aria-label="পরের হাইলাইটে যান"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg></button>
-            <button type="button" class="dock-btn" onclick="toggleTheme()" title="থিম বদলান" aria-label="থিম বদলান"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-            <button type="button" class="dock-btn" id="fullscreenButton" onclick="toggleFullscreen()" title="পূর্ণ স্ক্রিন" aria-label="পূর্ণ স্ক্রিন"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <button type="button" class="dock-btn" id="bookmarkButton" onclick="toggleBookmarkModal()" title="বুকমার্ক (B)" aria-label="বুকমার্ক"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+            <button type="button" class="dock-btn" id="settingsButton" onclick="toggleSettingsDrawer()" title="সেটিংস (S)" aria-label="সেটিংস"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
             <button type="button" class="dock-btn" id="dockToggle" onclick="toggleDock()" title="বার লুকান" aria-label="বার লুকান" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
         </div>
     </nav>
@@ -54,7 +51,112 @@
         <span id="percentIndicator">০%</span>
         <button type="button" class="status-nav-btn" id="nextPageBtn" onclick="stepPage(1)" aria-label="পরের পৃষ্ঠা">›</button>
     </footer>
+<!-- ইলাস্ট্রেশন লাইটবক্স -->
+    <div id="imageLightbox" class="lightbox" aria-hidden="true" role="dialog" aria-label="ইলাস্ট্রেশন জুম">
+        <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="বন্ধ করুন">✕</button>
+        <img id="lightboxImg" src="" alt="">
+        <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
 
+    <!-- বুকমার্ক পপআপ -->
+    <div id="bookmarkModal" class="bm-modal" aria-hidden="true" role="dialog" aria-label="বুকমার্ক তালিকা">
+        <div class="bm-box">
+            <div class="bm-header">
+                <h3>বুকমার্ক</h3>
+                <button type="button" class="bm-close" onclick="toggleBookmarkModal(false)" aria-label="বন্ধ করুন">✕</button>
+            </div>
+            <button type="button" class="bm-add-btn" onclick="addCurrentBookmark()">+ বর্তমান পৃষ্ঠা বুকমার্ক করুন</button>
+            <ul id="bookmarkList" class="bm-list"></ul>
+        </div>
+    </div>
+    <!-- স্লাইডিং সেটিংস ড্রয়ার -->
+    <div id="settingsBackdrop" class="drawer-backdrop" onclick="toggleSettingsDrawer(false)" aria-hidden="true"></div>
+    <aside id="settingsDrawer" class="settings-drawer" aria-hidden="true" aria-label="রিডার সেটিংস">
+        <div class="drawer-header">
+            <h3>রিডার সেটিংস</h3>
+            <button type="button" class="drawer-close" onclick="toggleSettingsDrawer(false)" aria-label="বন্ধ করুন">✕</button>
+        </div>
+
+        <div class="drawer-body">
+            <!-- থিম নির্বাচন -->
+            <div class="setting-group">
+                <span class="setting-label">থিম</span>
+                <div class="theme-grid">
+                    <button type="button" class="theme-chip" data-theme="dark" onclick="setTheme('dark')">
+                        <span class="swatch swatch-dark"></span>ডার্ক
+                    </button>
+                    <button type="button" class="theme-chip" data-theme="amoled" onclick="setTheme('amoled')">
+                        <span class="swatch swatch-amoled"></span>অ্যামোলেড
+                    </button>
+                    <button type="button" class="theme-chip" data-theme="sepia" onclick="setTheme('sepia')">
+                        <span class="swatch swatch-sepia"></span>সেপিয়া
+                    </button>
+                    <button type="button" class="theme-chip" data-theme="light" onclick="setTheme('light')">
+                        <span class="swatch swatch-light"></span>লাইট
+                    </button>
+                </div>
+            </div>
+
+            <!-- বাংলা ফন্ট -->
+            <div class="setting-group">
+                <span class="setting-label">বাংলা ফন্ট</span>
+                <div class="seg-control">
+                    <button type="button" class="seg-btn" data-font="hind" onclick="setFontFamily('hind')">সিলিগুড়ি</button>
+                    <button type="button" class="seg-btn" data-font="serif" onclick="setFontFamily('serif')">সেরিফ</button>
+                    <button type="button" class="seg-btn" data-font="tiro" onclick="setFontFamily('tiro')">টিরো</button>
+                </div>
+            </div>
+
+            <!-- ফন্ট সাইজ -->
+            <div class="setting-group">
+                <div class="setting-row">
+                    <span class="setting-label">লেখার সাইজ</span>
+                    <span id="fontSizeValue" class="setting-value">১৭ পিক্সেল</span>
+                </div>
+                <div class="stepper-row">
+                    <button type="button" class="stepper-btn" onclick="changeFontSize(-1)">A−</button>
+                    <button type="button" class="stepper-btn" onclick="changeFontSize(1)">A+</button>
+                </div>
+            </div>
+
+            <!-- লাইন স্পেসিং -->
+            <div class="setting-group">
+                <span class="setting-label">লাইনের ফাঁকা</span>
+                <div class="seg-control">
+                    <button type="button" class="seg-btn" data-lh="1.7" onclick="setLineHeight(1.7)">কম</button>
+                    <button type="button" class="seg-btn" data-lh="1.9" onclick="setLineHeight(1.9)">স্বাভাবিক</button>
+                    <button type="button" class="seg-btn" data-lh="2.15" onclick="setLineHeight(2.15)">বেশি</button>
+                </div>
+            </div>
+
+            <!-- হাইলাইট ও ভিউ কন্ট্রোল -->
+            <div class="setting-group">
+                <span class="setting-label">পড়ার সুবিধা</span>
+                <div class="action-stack">
+                    <button type="button" class="drawer-action-btn" id="highlightButton" aria-pressed="true" onclick="toggleHighlights()">
+                        <span>হাইলাইট দৃশ্য</span>
+                        <span id="highlightStateText" class="badge">চালু</span>
+                    </button>
+                    <button type="button" class="drawer-action-btn" onclick="toggleSettingsDrawer(false); jumpToNextHighlight();">
+                        <span>পরের হাইলাইটে যান</span>
+                        <span>↓</span>
+                    </button>
+                    <button type="button" class="drawer-action-btn" id="focusButton" onclick="toggleSettingsDrawer(false); toggleFocusMode();">
+                        <span>ফোকাস মোড (F)</span>
+                        <span id="focusStateText" class="badge">বন্ধ</span>
+                    </button>
+                    <button type="button" class="drawer-action-btn" onclick="toggleFullscreen()">
+                        <span>পূর্ণ স্ক্রিন</span>
+                        <span>⛶</span>
+                    </button>
+                    <button type="button" class="drawer-action-btn" id="animButton" onclick="toggleAnimations()">
+                        <span>অ্যানিমেশন</span>
+                        <span id="animStateText" class="badge">স্বাভাবিক</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
     <script src="script.js"></script>
 </body>
 </html>
