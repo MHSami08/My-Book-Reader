@@ -1,0 +1,217 @@
+:root {
+    --bg-color: #0d0f14;
+    --page-bg: #171b24;
+    --spine-shadow: rgba(0, 0, 0, 0.7);
+    --text-color: #e4e8f0;
+    --dialogue-color: #ffffff;
+    --dialogue-bg: #1d2431;
+    --thought-color: #9fb0cc;
+    --accent-color: #7aa2f7;
+    --border-color: #293040;
+    --font-size: 17px;
+}
+
+body.light-mode {
+    --bg-color: #e6dfd1;
+    --page-bg: #fbf8f1;
+    --spine-shadow: rgba(55, 40, 20, 0.25);
+    --text-color: #222222;
+    --dialogue-color: #000000;
+    --dialogue-bg: #f1eee6;
+    --thought-color: #5c5852;
+    --accent-color: #2b579a;
+    --border-color: #d5cec0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Hind Siliguri', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+header {
+    background: var(--page-bg);
+    border-bottom: 1px solid var(--border-color);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.book-title {
+    font-family: 'Anek Bangla', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--accent-color);
+}
+
+.controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+button {
+    background: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* বইয়ের মঞ্চ */
+.book-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 18px 56px;
+}
+
+/* একক vertically scrollable page */
+.reader-page {
+    width: min(820px, 100%);
+    min-height: calc(100vh - 120px);
+    background: var(--page-bg);
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 22px 55px var(--spine-shadow);
+    padding: 48px 58px;
+    font-size: var(--font-size);
+    line-height: 1.9;
+}
+
+.reader-page p {
+    margin: 0 0 1.25em;
+    text-align: justify;
+    text-justify: inter-word;
+}
+
+.reader-page .dialogue {
+    color: var(--dialogue-color);
+    font-weight: 500;
+    margin: 1.15em 0 1.15em 1.1em;
+    padding: 0.65em 1em;
+    border-left: 3px solid var(--accent-color);
+    border-radius: 0 8px 8px 0;
+    background: var(--dialogue-bg);
+    text-align: left;
+}
+
+.reader-page .speaker {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-right: 6px;
+}
+
+.reader-page .speaker::after {
+    content: ":";
+    margin-left: 1px;
+}
+
+.reader-page .thought {
+    color: var(--thought-color);
+    font-style: italic;
+    margin-left: 1.1em;
+    padding-left: 1em;
+    border-left: 1px dashed var(--border-color);
+}
+
+/* ছোট স্ক্রিনে এক পৃষ্ঠা */
+@media (max-width: 850px) {
+    .book-stage {
+        padding: 0 0 32px;
+    }
+    .reader-page {
+        width: 100%;
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+        padding: 32px clamp(18px, 5vw, 36px);
+        min-height: calc(100vh - 90px);
+    }
+    header {
+        padding: 8px 12px;
+    }
+    .book-stage {
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .reader-page {
+        font-size: min(var(--font-size), 16px);
+        line-height: 1.85;
+    }
+    .reader-page .dialogue,
+    .reader-page .thought {
+        margin-left: 0.35em;
+    }
+    .controls {
+        gap: 6px;
+    }
+    button {
+        padding: 6px 10px;
+    }
+}
+
+/* বইয়ের পাতায় এক কালার (Monochrome) ইলাস্ট্রেশন দেখানোর স্টাইল */
+.page-illustration {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin: 2em 0;
+}
+
+.page-illustration img {
+    max-width: 100%;
+    max-height: 490px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    filter: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+body.light-mode .page-illustration img {
+    filter: none;
+}
+
+.page-illustration figcaption {
+    margin-top: 14px;
+    font-size: 0.9em;
+    line-height: 1.75;
+    color: var(--thought-color);
+    text-align: justify;
+}

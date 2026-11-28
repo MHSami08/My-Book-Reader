@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ভলিউম ১০ (বাংলা অনুবাদ)</title>
+    <meta name="theme-color" content="#0d0f14">
+    <link rel="manifest" href="manifest.webmanifest">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="dock" id="dock" aria-label="রিডার নিয়ন্ত্রণ">
+        <div class="dock-panel chapter-nav">
+            <button type="button" class="dock-btn" id="prevChapter" onclick="stepChapter(-1)" title="আগের অধ্যায়" aria-label="আগের অধ্যায়"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <select id="chapterSelect" aria-label="অধ্যায় নির্বাচন করুন">
+                <option value="prologue">প্রস্তাবনা</option>
+                <option value="chapter-1">অধ্যায় ১</option>
+                <option value="chapter-2">অধ্যায় ২</option>
+                <option value="chapter-3">অধ্যায় ৩</option>
+                <option value="chapter-4">অধ্যায় ৪</option>
+            </select>
+            <button type="button" class="dock-btn" id="nextChapter" onclick="stepChapter(1)" title="পরের অধ্যায়" aria-label="পরের অধ্যায়"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        </div>
+        <div class="dock-panel dock-tools">
+            <button type="button" class="dock-btn dock-text" onclick="changeFontSize(-1)" title="লেখা ছোট করুন" aria-label="লেখা ছোট করুন">A−</button>
+            <button type="button" class="dock-btn dock-text" onclick="changeFontSize(1)" title="লেখা বড় করুন" aria-label="লেখা বড় করুন">A+</button>
+            <button type="button" class="dock-btn" id="highlightButton" aria-pressed="true" onclick="toggleHighlights()" title="হাইলাইট বন্ধ করুন" aria-label="হাইলাইট চালু/বন্ধ"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l-5 5v4h4l5-5"/><path d="M14.5 5.5l4 4L10 18l-4-4z"/></svg></button>
+            <button type="button" class="dock-btn" onclick="jumpToNextHighlight()" title="পরের হাইলাইটে যান" aria-label="পরের হাইলাইটে যান"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg></button>
+            <button type="button" class="dock-btn" onclick="toggleTheme()" title="থিম বদলান" aria-label="থিম বদলান"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+            <button type="button" class="dock-btn" id="fullscreenButton" onclick="toggleFullscreen()" title="পূর্ণ স্ক্রিন" aria-label="পূর্ণ স্ক্রিন"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <button type="button" class="dock-btn" id="dockToggle" onclick="toggleDock()" title="বার লুকান" aria-label="বার লুকান" aria-expanded="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+        </div>
+    </nav>
+
+
+    <main class="book-stage">
+        <article class="reader-page" id="readerPage" aria-label="বইয়ের পাঠ্য"></article>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
