@@ -1,0 +1,9 @@
+{
+    "name": "My Book Reader (Bangla)",
+    "short_name": "Book Reader",
+    "start_url": "./index.html",
+    "display": "fullscreen",
+    "background_color": "#0d0f14",
+    "theme_color": "#0d0f14",
+    "lang": "bn"
+}

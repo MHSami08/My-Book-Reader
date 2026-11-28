@@ -1,0 +1,436 @@
+:root {
+    --bg-color: #0d0f14;
+    --page-bg: #171b24;
+    --spine-shadow: rgba(0, 0, 0, 0.7);
+    --text-color: #e4e8f0;
+    --dialogue-color: #ffffff;
+    --dialogue-bg: #1d2431;
+    --thought-color: #9fb0cc;
+    --accent-color: #7aa2f7;
+    --border-color: #293040;
+    --font-size: 17px;
+    --hl-cute: #f27aa7;
+    --hl-cute-bg: rgba(242, 122, 167, 0.07);
+    --hl-intense: #f2a14a;
+    --hl-intense-bg: rgba(242, 161, 74, 0.07);
+    --vp-width: 820px;
+}
+
+body.light-mode {
+    --bg-color: #e6dfd1;
+    --page-bg: #fbf8f1;
+    --spine-shadow: rgba(55, 40, 20, 0.25);
+    --text-color: #222222;
+    --dialogue-color: #000000;
+    --dialogue-bg: #f1eee6;
+    --thought-color: #5c5852;
+    --accent-color: #2b579a;
+    --border-color: #d5cec0;
+    --hl-cute: #d6447d;
+    --hl-cute-bg: rgba(214, 68, 125, 0.06);
+    --hl-intense: #c4620f;
+    --hl-intense-bg: rgba(196, 98, 15, 0.07);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Hind Siliguri', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* ===== টপ রিডিং প্রোগ্রেস বার ===== */
+#readingProgressBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: var(--accent-color);
+    z-index: 50;
+    transition: width 0.15s ease-out;
+}
+
+/* ===== কোণার ভাসমান নিয়ন্ত্রণ বার ===== */
+.dock {
+    --dock-bg: rgba(44, 48, 56, 0.95);
+    --dock-fg: #c3cad5;
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.dock-panel {
+    display: flex;
+    background: var(--dock-bg);
+    color: var(--dock-fg);
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(6px);
+}
+
+.volume-nav { align-items: center; padding: 2px 6px; }
+.chapter-nav { align-items: center; padding: 2px; }
+.dock-tools { flex-direction: column; padding: 2px; gap: 1px; }
+
+.dock-btn {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Hind Siliguri', sans-serif;
+    transition: background 0.15s, color 0.15s;
+}
+
+.dock-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.dock-btn:focus-visible,
+.volume-nav select:focus-visible,
+.chapter-nav select:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
+.dock-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.dock-text { font-size: 12px; font-weight: 600; }
+.dock-btn svg { width: 15px; height: 15px; stroke-width: 1.5; }
+.dock-btn[aria-pressed="false"] { opacity: 0.45; }
+.dock-btn.active { background: rgba(122, 162, 247, 0.25); color: #fff; }
+
+.volume-nav select,
+.chapter-nav select {
+    appearance: none;
+    -webkit-appearance: none;
+    min-width: 74px;
+    padding: 4px 4px;
+    background: transparent;
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    text-align: center;
+    text-align-last: center;
+    font-family: 'Anek Bangla', 'Hind Siliguri', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.volume-nav select {
+    color: var(--accent-color);
+    min-width: 96px;
+}
+
+.volume-nav select option,
+.chapter-nav select option { background: #2c3038; color: #fff; }
+
+.dock.collapsed .volume-nav,
+.dock.collapsed .chapter-nav,
+.dock.collapsed .dock-tools .dock-btn:not(#dockToggle) { display: none; }
+.dock.collapsed .dock-tools { padding: 2px; }
+.dock.collapsed #dockToggle svg { transform: rotate(180deg); }
+
+/* ===== ফোকাস মোড ও পূর্ণ স্ক্রিন ===== */
+body.is-fullscreen .dock,
+body.focus-mode .dock {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-12px);
+}
+
+body.focus-mode .reader-status-bar {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dock-btn, .dock, .reader-status-bar, .reader-page { transition: none !important; }
+}
+
+html:fullscreen,
+:fullscreen body {
+    background-color: var(--bg-color);
+}
+
+/* ===== বইয়ের মঞ্চ (স্ক্রল মোড ডিফল্ট) ===== */
+.book-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 18px 68px;
+}
+
+.page-viewport {
+    width: min(820px, 100%);
+}
+
+.reader-page {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--page-bg);
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 22px 55px var(--spine-shadow);
+    padding: 48px 58px;
+    font-size: var(--font-size);
+    line-height: 1.9;
+}
+
+/* ===== পেজ মোড (Page Mode) ===== */
+body.page-mode {
+    overflow: hidden;
+    height: 100vh;
+}
+
+body.page-mode .book-stage {
+    height: 100vh;
+    padding: 16px 18px 56px;
+    overflow: hidden;
+}
+
+body.page-mode.focus-mode .book-stage {
+    padding: 16px 18px;
+}
+
+body.page-mode .page-viewport {
+    height: 100%;
+    overflow: hidden;
+    background: var(--page-bg);
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 22px 55px var(--spine-shadow);
+}
+
+body.page-mode .reader-page {
+    height: 100%;
+    min-height: 0;
+    width: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 28px 32px;
+    column-width: calc(var(--vp-width) - 64px);
+    column-gap: 64px;
+    column-fill: auto;
+    transition: transform 0.25s ease-out;
+    will-change: transform;
+}
+
+body.page-mode .dialogue,
+body.page-mode .thought,
+body.page-mode .page-illustration,
+body.page-mode .chapter-heading-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+body.page-mode .page-illustration img {
+    max-height: 55vh;
+}
+
+/* ===== নিচের স্ট্যাটাস ও পেজ নাম্বার বার ===== */
+.reader-status-bar {
+    position: fixed;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 14px;
+    background: rgba(44, 48, 56, 0.92);
+    color: #e2e8f0;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    user-select: none;
+}
+
+.status-divider { opacity: 0.45; }
+
+.status-nav-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border: 0;
+    border-radius: 50%;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+body.page-mode .status-nav-btn { display: inline-flex; }
+.status-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.status-nav-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+
+/* ===== পাঠ্য, ডায়ালগ ও হাইলাইট স্টাইল ===== */
+.reader-page p {
+    margin: 0 0 1.25em;
+    text-align: justify;
+    text-justify: inter-word;
+}
+
+.reader-page .dialogue {
+    color: var(--dialogue-color);
+    font-weight: 500;
+    margin: 1.15em 0 1.15em 1.1em;
+    padding: 0.65em 1em;
+    border-left: 3px solid var(--accent-color);
+    border-radius: 0 8px 8px 0;
+    background: var(--dialogue-bg);
+    text-align: left;
+}
+
+.reader-page .speaker {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-right: 6px;
+}
+
+.reader-page .speaker::after {
+    content: ":";
+    margin-left: 1px;
+}
+
+.reader-page .thought {
+    color: var(--thought-color);
+    font-style: italic;
+    margin-left: 1.1em;
+    padding-left: 1em;
+    border-left: 1px dashed var(--border-color);
+}
+
+@media (max-width: 850px) {
+    .book-stage { padding: 0 0 56px; }
+    .page-viewport { width: 100%; }
+    .reader-page {
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+        padding: 32px clamp(18px, 5vw, 36px);
+        min-height: 100vh;
+    }
+    body.page-mode .book-stage { padding: 0 0 48px; }
+    body.page-mode.focus-mode .book-stage { padding: 0; }
+    body.page-mode .page-viewport { border: 0; border-radius: 0; }
+    body.page-mode .reader-page {
+        padding: 20px 22px;
+        column-width: calc(var(--vp-width) - 44px);
+        column-gap: 44px;
+    }
+}
+
+@media (max-width: 480px) {
+    .reader-page {
+        font-size: min(var(--font-size), 16px);
+        line-height: 1.85;
+    }
+    .reader-page .dialogue,
+    .reader-page .thought { margin-left: 0.35em; }
+    .dock-btn { width: 26px; height: 26px; }
+    .chapter-nav select { min-width: 64px; }
+}
+
+.page-illustration {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin: 2em 0;
+}
+
+.page-illustration img {
+    max-width: 100%;
+    max-height: 490px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    filter: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.page-illustration figcaption {
+    margin-top: 14px;
+    font-size: 0.9em;
+    line-height: 1.75;
+    color: var(--thought-color);
+    text-align: justify;
+}
+
+.chapter-heading-block {
+    margin: 14px 0 22px;
+    text-align: center;
+}
+
+.chapter-main-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin: 0 0 12px;
+    color: var(--text-color);
+}
+
+.chapter-divider {
+    width: 100%;
+    height: 2px;
+    background-color: var(--text-color);
+    opacity: 0.85;
+}
+
+.chapter-sub-title {
+    margin-top: 12px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+body:not(.no-highlight) .reader-page .hl-section {
+    margin: 2em 0;
+    padding: 1.4em 1.4em 0.2em;
+    border: 2px solid var(--hl-color);
+    border-radius: 14px;
+    background: var(--hl-bg);
+}
+
+.reader-page .hl-section-cute {
+    --hl-color: var(--hl-cute);
+    --hl-bg: var(--hl-cute-bg);
+}
+
+.reader-page .hl-section-intense {
+    --hl-color: var(--hl-intense);
+    --hl-bg: var(--hl-intense-bg);
+}
+
+@media (max-width: 480px) {
+    body:not(.no-highlight) .reader-page .hl-section {
+        padding: 1em 0.8em 0.1em;
+        border-radius: 10px;
+    }
+}
