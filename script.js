@@ -8,7 +8,7 @@ const library = {
             // { id: "prologue", label: "প্রস্তাবনা", file: "vol9-prologue.json" },
             // { id: "chapter-1", label: "অধ্যায় ১", file: "vol9-chapter-1-with-speakers.json" },
             // { id: "chapter-2", label: "অধ্যায় ২", file: "vol9-chapter-2-with-speakers.json" },
-            // { id: "chapter-3", label: "অধ্যায় ৩", file: "vol9-chapter-3-with-speakers.json" },
+            { id: "chapter-3", label: "অধ্যায় ৩", file: "vol9-chapter-3-with-speakers.json" },
             { id: "chapter-4", label: "অধ্যায় ৪", file: "vol9-chapter-4-with-speakers.json" }
         ]
     },
