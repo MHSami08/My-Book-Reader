@@ -87,38 +87,80 @@ function getSavedProgress(volumeId, chapterId) {
 }
 
 /* ===== মেনু (ভলিউম ও অধ্যায় ড্রপডাউন) ===== */
-function populateVolumeSelect() {
-    const select = document.getElementById("volumeSelect");
-    select.innerHTML = "";
+function getFlatChapters() {
+    const list = [];
     Object.keys(library).forEach(volId => {
-        const opt = document.createElement("option");
-        opt.value = volId;
-        opt.textContent = library[volId].title;
-        select.appendChild(opt);
+        const vol = library[volId];
+        vol.chapters.forEach(ch => {
+            list.push({ volId, chId: ch.id, volTitle: vol.title, chLabel: ch.label });
+        });
     });
-    select.value = currentVolumeId;
+    return list;
 }
 
-function populateChapterSelect(volumeId, selectedChapterId) {
-    const select = document.getElementById("chapterSelect");
-    const vol = getVolume(volumeId);
-    select.innerHTML = "";
-    vol.chapters.forEach(ch => {
-        const opt = document.createElement("option");
-        opt.value = ch.id;
-        opt.textContent = ch.label;
-        select.appendChild(opt);
+function toggleChapterPopover(forceState) {
+    const pop = document.getElementById("chapterPopover");
+    const trigger = document.getElementById("chapterMenuTrigger");
+    if (!pop || !trigger) return;
+
+    const open = typeof forceState === "boolean"
+        ? pop.classList.toggle("open", forceState)
+        : pop.classList.toggle("open");
+
+    pop.setAttribute("aria-hidden", open ? "false" : "true");
+    trigger.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function formatShortChapterLabel(volId, chId) {
+    const shortCh = chId === "prologue"
+        ? "pro"
+        : chId.replace(/^chapter-/i, "ch");
+    return `${volId}.${shortCh}`;
+}
+
+function populateUnifiedNav(selectedVolId, selectedChId) {
+    const pop = document.getElementById("chapterPopover");
+    const triggerText = document.getElementById("chapterTriggerText");
+    if (!pop) return;
+
+    pop.innerHTML = "";
+    Object.keys(library).forEach(volId => {
+        const vol = library[volId];
+        const title = document.createElement("div");
+        title.className = "cp-group-title";
+        title.textContent = vol.title;
+        pop.appendChild(title);
+
+        vol.chapters.forEach(ch => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cp-item";
+            btn.textContent = ch.label;
+            if (volId === selectedVolId && ch.id === selectedChId) {
+                btn.classList.add("active");
+                if (triggerText) triggerText.textContent = formatShortChapterLabel(volId, ch.id);
+            }
+            btn.addEventListener("click", () => {
+                toggleChapterPopover(false);
+                currentVolumeId = volId;
+                currentChapterId = ch.id;
+                populateUnifiedNav(volId, ch.id);
+                selectChapter(volId, ch.id);
+            });
+            pop.appendChild(btn);
+        });
     });
-    const valid = getChapterObj(volumeId, selectedChapterId);
-    select.value = valid.id;
+
     updateChapterNav();
-    return valid.id;
 }
 
 function updateChapterNav() {
-    const select = document.getElementById("chapterSelect");
-    document.getElementById("prevChapter").disabled = select.selectedIndex <= 0;
-    document.getElementById("nextChapter").disabled = select.selectedIndex >= select.options.length - 1;
+    const flat = getFlatChapters();
+    const idx = flat.findIndex(item => item.volId === currentVolumeId && item.chId === currentChapterId);
+    const prevBtn = document.getElementById("prevChapter");
+    const nextBtn = document.getElementById("nextChapter");
+    if (prevBtn) prevBtn.disabled = idx <= 0;
+    if (nextBtn) nextBtn.disabled = idx < 0 || idx >= flat.length - 1;
 }
 
 /* ===== কনটেন্ট রেন্ডারিং ===== */
@@ -162,6 +204,7 @@ function createParagraphElement(p, volumeId) {
     else if (p.type === "thought") el.className = "thought";
 
     if (p.speaker) {
+        el.dataset.speaker = p.speaker.trim();
         const name = document.createElement("span");
         name.className = "speaker";
         name.textContent = p.speaker;
@@ -462,24 +505,34 @@ async function selectChapter(volumeId, chapterId) {
 
 async function selectVolume(volumeId, preferredChapterId = null) {
     const volId = Object.prototype.hasOwnProperty.call(library, volumeId) ? volumeId : DEFAULT_VOLUME;
-    currentVolumeId = volId;
-    document.getElementById("volumeSelect").value = volId;
-
     let savedCh = null;
     try { savedCh = localStorage.getItem(`reader_last_chapter_${volId}`); } catch (e) {}
 
-    const targetChapter = populateChapterSelect(volId, preferredChapterId || savedCh);
-    await selectChapter(volId, targetChapter);
+    const chObj = getChapterObj(volId, preferredChapterId || savedCh);
+    currentVolumeId = volId;
+    currentChapterId = chObj.id;
+    populateUnifiedNav(volId, chObj.id);
+    await selectChapter(volId, chObj.id);
 }
 
 function stepChapter(delta) {
-    const select = document.getElementById("chapterSelect");
-    const index = select.selectedIndex + delta;
-    if (index < 0 || index >= select.options.length) return;
-    select.selectedIndex = index;
-    updateChapterNav();
-    selectChapter(currentVolumeId, select.value);
+    const flat = getFlatChapters();
+    const idx = flat.findIndex(item => item.volId === currentVolumeId && item.chId === currentChapterId);
+    const next = flat[idx + delta];
+    if (!next) return;
+    currentVolumeId = next.volId;
+    currentChapterId = next.chId;
+    populateUnifiedNav(next.volId, next.chId);
+    selectChapter(next.volId, next.chId);
 }
+
+document.addEventListener("click", e => {
+    if (!e.target.closest(".chapter-nav")) toggleChapterPopover(false);
+});
+
+window.addEventListener("keydown", e => {
+    if (e.key === "Escape") toggleChapterPopover(false);
+});
 
 /* ===== ফোকাস, হাইলাইট, ফন্ট ও থিম ===== */
 function toggleFocusMode(forceState) {
@@ -565,7 +618,9 @@ function toggleDock() {
 
 /* ===== ইভেন্ট, কিবোর্ড ও টাচ জেস্টার ===== */
 document.addEventListener("fullscreenchange", () => {
-    document.body.classList.toggle("is-fullscreen", !!document.fullscreenElement);
+    const on = !!document.fullscreenElement;
+    document.body.classList.toggle("is-fullscreen", on);
+    document.body.classList.toggle("focus-mode", on);
     if (readMode === "page") setTimeout(() => recalculatePages(true), 150);
 });
 
@@ -582,7 +637,7 @@ window.addEventListener("keydown", (e) => {
 
     if (e.key === "f" || e.key === "F") {
         e.preventDefault();
-        toggleFocusMode();
+        toggleFullscreen();
     } else if (e.key === "Escape") {
         toggleFocusMode(false);
     } else if (e.key === "m" || e.key === "M") {
@@ -600,8 +655,6 @@ window.addEventListener("keydown", (e) => {
 });
 
 window.addEventListener("load", async () => {
-    const volumeSelect = document.getElementById("volumeSelect");
-    const chapterSelect = document.getElementById("chapterSelect");
     const bookStage = document.getElementById("bookStage");
 
     try {
@@ -615,17 +668,6 @@ window.addEventListener("load", async () => {
         const savedMode = localStorage.getItem("reader_read_mode");
         if (savedMode === "page" || savedMode === "scroll") readMode = savedMode;
     } catch (e) {}
-
-    populateVolumeSelect();
-
-    volumeSelect.addEventListener("change", event => {
-        selectVolume(event.target.value);
-    });
-
-    chapterSelect.addEventListener("change", event => {
-        updateChapterNav();
-        selectChapter(currentVolumeId, event.target.value);
-    });
 
     bookStage.addEventListener("touchstart", (e) => {
         touchStartX = e.changedTouches[0].screenX;
@@ -642,12 +684,12 @@ window.addEventListener("load", async () => {
 
     bookStage.addEventListener("click", (e) => {
         if (e.target.closest("button, a, select, input, img, .chapter-end-nav")) return;
+        if (readMode !== "page") return;
         const x = e.clientX;
         const w = window.innerWidth;
 
-        if (readMode === "page" && x < w * 0.25) stepPage(-1);
-        else if (readMode === "page" && x > w * 0.75) stepPage(1);
-        else toggleFocusMode();
+        if (x < w * 0.25) stepPage(-1);
+        else if (x > w * 0.75) stepPage(1);
     });
 
     const params = new URL(window.location.href).searchParams;
@@ -751,8 +793,9 @@ async function jumpToBookmark(id) {
     if (bm.volumeId !== currentVolumeId) {
         await selectVolume(bm.volumeId, bm.chapterId);
     } else if (bm.chapterId !== currentChapterId) {
-        document.getElementById("chapterSelect").value = bm.chapterId;
-        updateChapterNav();
+        currentVolumeId = bm.volumeId;
+        currentChapterId = bm.chapterId;
+        populateUnifiedNav(bm.volumeId, bm.chapterId);
         await selectChapter(bm.volumeId, bm.chapterId);
     }
 
