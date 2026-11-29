@@ -2,8 +2,16 @@
     "name": "My Book Reader (Bangla)",
     "short_name": "Book Reader",
     "start_url": "./index.html",
-    "display": "fullscreen",
+    "display": "standalone",
     "background_color": "#0d0f14",
     "theme_color": "#0d0f14",
-    "lang": "bn"
+    "lang": "bn",
+    "icons": [
+        {
+            "src": "./icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
 }

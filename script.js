@@ -374,7 +374,14 @@ function updateScrollProgress(shouldSave = true) {
     const estCurrent = Math.min(estTotal, Math.floor(scrollTop / window.innerHeight) + 1);
 
     updateStatusUI(estCurrent, estTotal, percent);
-    if (shouldSave) saveProgress({ mode: "scroll", scrollY: scrollTop, percent });
+    if (shouldSave) {
+        saveProgress({
+            mode: "scroll",
+            scrollY: scrollTop,
+            percent,
+            paragraphIndex: getVisibleParagraphIndex()
+        });
+    }
 }
 
 function applyReadMode(mode, restore = false) {
@@ -421,6 +428,17 @@ function toggleReadMode() {
     }
 }
 
+// ব্রাউজারের নিজস্ব স্ক্রল রিসেট বন্ধ রাখা
+if ("scrollRestoration" in history) {
+    history.scrollRestoration = "manual";
+}
+
+function getVisibleParagraphIndex() {
+    const items = Array.from(document.querySelectorAll("#readerPage > p, #readerPage .hl-section > p, #readerPage figure"));
+    const idx = items.findIndex(el => el.getBoundingClientRect().bottom > 40);
+    return idx >= 0 ? idx : 0;
+}
+
 function restoreChapterProgress() {
     const saved = getSavedProgress(currentVolumeId, currentChapterId);
     if (!saved) {
@@ -432,17 +450,27 @@ function restoreChapterProgress() {
         return;
     }
 
-    if (readMode === "page") {
-        const target = saved.page || Math.max(1, Math.round(((saved.percent || 0) / 100) * totalPages));
-        goToPage(target, false);
-    } else {
-        if (typeof saved.scrollY === "number") {
-            window.scrollTo({ top: saved.scrollY, behavior: "instant" });
-        } else if (typeof saved.percent === "number") {
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            window.scrollTo({ top: (saved.percent / 100) * docHeight, behavior: "instant" });
+    const doRestore = () => {
+        if (readMode === "page") {
+            const target = saved.page || Math.max(1, Math.round(((saved.percent || 0) / 100) * totalPages));
+            goToPage(target, false);
+        } else {
+            const items = Array.from(document.querySelectorAll("#readerPage > p, #readerPage .hl-section > p, #readerPage figure"));
+            if (typeof saved.paragraphIndex === "number" && items[saved.paragraphIndex]) {
+                const top = items[saved.paragraphIndex].getBoundingClientRect().top + window.scrollY - 24;
+                window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+            } else if (typeof saved.scrollY === "number") {
+                window.scrollTo({ top: saved.scrollY, behavior: "instant" });
+            }
+            updateScrollProgress(false);
         }
-        updateScrollProgress(false);
+    };
+
+    // ফন্ট লোড হওয়া পর্যন্ত অপেক্ষা করে নিখুঁত জায়গায় রিস্টোর করা
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => requestAnimationFrame(doRestore));
+    } else {
+        requestAnimationFrame(doRestore);
     }
 }
 
@@ -953,3 +981,41 @@ window.addEventListener("load", () => {
     } catch (e) {}
     syncSettingsLabels();
 });
+
+function flushProgressNow() {
+    if (readMode === "page") {
+        const percent = Math.round((currentPage / totalPages) * 100);
+        saveProgress({ mode: "page", page: currentPage, percent });
+    } else {
+        updateScrollProgress(true);
+    }
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushProgressNow();
+});
+window.addEventListener("pagehide", flushProgressNow);
+
+/* ===== অফলাইন সাপোর্ট (Service Worker) ===== */
+if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+}
+
+/* ===== পড়ার সময় স্ক্রিন অন রাখা (Wake Lock) ===== */
+let wakeLockSentinel = null;
+
+async function requestScreenWakeLock() {
+    if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+    try {
+        wakeLockSentinel = await navigator.wakeLock.request("screen");
+    } catch (e) {}
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") requestScreenWakeLock();
+    else wakeLockSentinel = null;
+});
+
+window.addEventListener("load", requestScreenWakeLock);
