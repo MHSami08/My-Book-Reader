@@ -1395,3 +1395,76 @@ body.page-mode .chapter-divider {
         box-shadow: none;
     }
 }
+
+/* ===== অফলাইন ও এরর স্টেট কার্ড ===== */
+.reader-state-card {
+    max-width: 420px;
+    margin: 18vh auto 0;
+    padding: 28px 24px;
+    text-align: center;
+    background: var(--dialogue-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+}
+
+.reader-state-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+    opacity: 0.85;
+}
+
+.reader-state-title {
+    font-family: 'Anek Bangla', 'Hind Siliguri', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-color);
+    margin-bottom: 8px;
+}
+
+.reader-state-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--thought-color);
+    margin-bottom: 18px;
+    text-align: center !important;
+}
+
+.reader-retry-btn {
+    padding: 9px 20px;
+    background: var(--accent-color);
+    color: #0d0f14;
+    border: 0;
+    border-radius: 8px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+body.theme-light .reader-retry-btn,
+body.theme-sepia .reader-retry-btn { color: #ffffff; }
+
+/* ===== অনলাইন/অফলাইন টোস্ট নোটিফিকেশন ===== */
+.net-toast {
+    position: fixed;
+    bottom: 54px;
+    left: 50%;
+    transform: translate(-50%, 16px);
+    padding: 8px 16px;
+    background: var(--dock-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 95;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.net-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}

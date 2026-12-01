@@ -481,7 +481,11 @@ async function loadChapterData(volumeId, chapterId) {
     const filePath = vol.contentBase + ch.file;
 
     const response = await fetch(filePath);
-    if (!response.ok) throw new Error("Could not load " + filePath);
+    if (!response.ok) {
+        const err = new Error("HTTP " + response.status);
+        err.status = response.status;
+        throw err;
+    }
     const paragraphs = await response.json();
     if (!Array.isArray(paragraphs)) throw new Error("Invalid chapter data");
     return paragraphs;
@@ -527,7 +531,29 @@ async function selectChapter(volumeId, chapterId) {
         console.error("Unable to load the selected chapter.", error);
         reader.removeAttribute("aria-busy");
         reader.setAttribute("role", "alert");
-        reader.textContent = `অধ্যায়টি লোড করা যায়নি (${vol.contentBase}${ch.file})। ফাইলটি সঠিক ফোল্ডারে আছে কি না চেক করুন এবং Live Server দিয়ে খুলুন।`;
+
+        const isOffline = !navigator.onLine || !error.status;
+        const isNotFound = error.status === 404;
+
+        let title = "অধ্যায়টি লোড করা যায়নি";
+        let desc = "একটু পর আবার চেষ্টা করুন।";
+
+        if (isOffline) {
+            title = "আপনি বর্তমানে অফলাইনে আছেন";
+            desc = "এই অধ্যায়টি এখনো অফলাইনের জন্য সেভ করা হয়নি। ইন্টারনেট চালু করে একবার খুললে পরে অফলাইনেও পড়তে পারবেন।";
+        } else if (isNotFound) {
+            title = "অধ্যায়টি পাওয়া যায়নি";
+            desc = `ফাইলটি সার্ভারে নেই (${vol.contentBase}${ch.file})।`;
+        }
+
+        reader.innerHTML = `
+            <div class="reader-state-card">
+                <div class="reader-state-icon">${isOffline ? "📡" : "⚠️"}</div>
+                <div class="reader-state-title">${title}</div>
+                <p class="reader-state-desc">${desc}</p>
+                <button type="button" class="reader-retry-btn" onclick="selectChapter('${volumeId}', '${chapterId}')">আবার চেষ্টা করুন</button>
+            </div>
+        `;
     }
 }
 
@@ -995,6 +1021,31 @@ document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushProgressNow();
 });
 window.addEventListener("pagehide", flushProgressNow);
+
+/* ===== অনলাইন / অফলাইন স্ট্যাটাস টোস্ট ===== */
+let toastTimer = null;
+
+function showNetToast(message) {
+    let toast = document.getElementById("netToast");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "netToast";
+        toast.className = "net-toast";
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+window.addEventListener("offline", () => {
+    showNetToast("অফলাইন মোড — আগে খোলা অধ্যায়গুলো পড়া যাবে");
+});
+
+window.addEventListener("online", () => {
+    showNetToast("ইন্টারনেট সংযোগ ফিরে এসেছে");
+});
 
 /* ===== অফলাইন সাপোর্ট (Service Worker) ===== */
 if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
