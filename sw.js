@@ -1,4 +1,4 @@
-const CACHE_NAME = "mh-book-reader-v1";
+const CACHE_NAME = "mh-book-reader-v2";
 const CORE_ASSETS = [
     "./",
     "./index.html",
