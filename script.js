@@ -1119,8 +1119,14 @@ function renderHomeView() {
         const eyebrow = lastRead ? "পড়া চালিয়ে যান" : "পড়া শুরু করুন";
         const btnText = lastRead ? "পড়া চালিয়ে যান →" : "এখনই পড়ুন →";
 
+      const targetVol = library[target.volId];
+        const miniCover = targetVol && targetVol.cover
+            ? `<div class="continue-cover"><img src="${targetVol.cover}" alt="${target.volTitle}"></div>`
+            : "";
+
         continueSec.innerHTML = `
             <div class="continue-card">
+                ${miniCover}
                 <div class="continue-info">
                     <div class="continue-eyebrow">${eyebrow}</div>
                     <div class="continue-title">${target.volTitle} — ${target.chLabel}</div>
