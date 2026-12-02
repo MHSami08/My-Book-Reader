@@ -1867,3 +1867,19 @@ body.theme-sepia .continue-btn {
         padding: 8px;
     }
 }
+
+/* ===== UI ও সব সংখ্যার ফন্ট Anek Bangla করা ===== */
+body,
+.vp-tooltip,
+.reader-status-bar,
+.home-chapter-item,
+.dock-btn,
+.cp-item,
+.theme-chip,
+.seg-btn,
+.stepper-btn,
+.drawer-action-btn,
+.bm-add-btn,
+.reader-retry-btn {
+    font-family: 'Anek Bangla', sans-serif;
+}
