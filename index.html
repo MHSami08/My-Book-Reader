@@ -13,8 +13,48 @@
     <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="view-home">
 
+    <!-- ===== হোম পেজ / লাইব্রেরি ভিউ ===== -->
+    <div id="homeView" class="home-view">
+        <header class="home-header">
+            <div class="home-brand">
+                <img src="icon.svg" alt="লোগো" class="home-logo">
+                <div>
+                    <h1 class="home-title">বাংলা বুক রিডার</h1>
+                    <p class="home-tagline">আপনার ব্যক্তিগত লাইব্রেরি</p>
+                </div>
+            </div>
+            <div class="home-actions">
+                <button type="button" class="home-icon-btn" onclick="toggleBookmarkModal()" title="বুকমার্ক (B)" aria-label="বুকমার্ক">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </button>
+                <button type="button" class="home-icon-btn" onclick="toggleSettingsDrawer()" title="সেটিংস (S)" aria-label="সেটিংস">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="home-container">
+            <!-- পড়া চালিয়ে যান (Continue Reading) -->
+            <section id="continueSection" class="home-section" aria-label="পড়া চালিয়ে যান"></section>
+
+            <!-- ভলিউম তালিকা -->
+            <section class="home-section" aria-label="ভলিউমসমূহ">
+                <h2 class="home-section-title">ভলিউমসমূহ</h2>
+                <div id="volumeGrid" class="volume-grid"></div>
+            </section>
+
+            <!-- নির্বাচিত ভলিউমের অধ্যায় তালিকা -->
+            <section class="home-section" aria-label="অধ্যায় তালিকা">
+                <div class="home-section-head">
+                    <h2 id="selectedVolTitle" class="home-section-title">অধ্যায়সমূহ</h2>
+                    <span id="selectedVolCount" class="home-count-badge"></span>
+                </div>
+                <div id="homeChapterList" class="home-chapter-list"></div>
+            </section>
+        </main>
+    </div>
     <aside id="verticalProgress" class="vertical-progress" aria-label="পৃষ্ঠা প্রোগ্রেস বার">
         <div id="vpTrack" class="vp-track"></div>
         <div id="vpTooltip" class="vp-tooltip" aria-hidden="true"></div>
