@@ -751,14 +751,12 @@ window.addEventListener("load", async () => {
     const reqVol = params.get("vol");
     const reqChapter = params.get("chapter");
 
-    let savedVol = null;
-    try { savedVol = localStorage.getItem("reader_last_volume"); } catch (e) {}
-
-    const initialVol = Object.prototype.hasOwnProperty.call(library, reqVol)
-        ? reqVol
-        : (Object.prototype.hasOwnProperty.call(library, savedVol) ? savedVol : DEFAULT_VOLUME);
-
-    await selectVolume(initialVol, reqChapter);
+    // সরাসরি নির্দিষ্ট অধ্যায়ের লিংক হলে রিডার খুলবে, নাহলে হোম পেজ দেখাবে
+    if (reqVol && Object.prototype.hasOwnProperty.call(library, reqVol)) {
+        await openReader(reqVol, reqChapter, false);
+    } else {
+        showHomeView(false);
+    }
 });
 
 /* ===== ইলাস্ট্রেশন লাইটবক্স ===== */
@@ -845,6 +843,10 @@ async function jumpToBookmark(id) {
     if (!bm) return;
     toggleBookmarkModal(false);
 
+    if (document.body.classList.contains("view-home")) {
+        document.body.classList.remove("view-home");
+    }
+    
     if (bm.volumeId !== currentVolumeId) {
         await selectVolume(bm.volumeId, bm.chapterId);
     } else if (bm.chapterId !== currentChapterId) {
@@ -1071,3 +1073,177 @@ document.addEventListener("visibilitychange", () => {
 });
 
 window.addEventListener("load", requestScreenWakeLock);
+
+/* ===== হোম পেজ ও ভিউ সুইচিং লজিক ===== */
+let selectedHomeVolId = DEFAULT_VOLUME;
+
+function getLastReadInfo() {
+    let lastVol = null;
+    let lastCh = null;
+    try {
+        lastVol = localStorage.getItem("reader_last_volume");
+        if (lastVol && library[lastVol]) {
+            lastCh = localStorage.getItem(`reader_last_chapter_${lastVol}`);
+        }
+    } catch (e) {}
+
+    if (!lastVol || !library[lastVol]) return null;
+    const vol = library[lastVol];
+    const ch = getChapterObj(lastVol, lastCh);
+    const saved = getSavedProgress(lastVol, ch.id);
+    return {
+        volId: lastVol,
+        volTitle: vol.title,
+        chId: ch.id,
+        chLabel: ch.label,
+        percent: saved && typeof saved.percent === "number" ? saved.percent : 0
+    };
+}
+
+function renderHomeView() {
+    const lastRead = getLastReadInfo();
+    if (!library[selectedHomeVolId]) {
+        selectedHomeVolId = lastRead ? lastRead.volId : DEFAULT_VOLUME;
+    }
+
+    // ১. "পড়া চালিয়ে যান" কার্ড
+    const continueSec = document.getElementById("continueSection");
+    if (continueSec) {
+        const target = lastRead || {
+            volId: DEFAULT_VOLUME,
+            volTitle: library[DEFAULT_VOLUME].title,
+            chId: library[DEFAULT_VOLUME].chapters[0].id,
+            chLabel: library[DEFAULT_VOLUME].chapters[0].label,
+            percent: 0
+        };
+        const eyebrow = lastRead ? "পড়া চালিয়ে যান" : "পড়া শুরু করুন";
+        const btnText = lastRead ? "পড়া চালিয়ে যান →" : "এখনই পড়ুন →";
+
+        continueSec.innerHTML = `
+            <div class="continue-card">
+                <div class="continue-info">
+                    <div class="continue-eyebrow">${eyebrow}</div>
+                    <div class="continue-title">${target.volTitle} — ${target.chLabel}</div>
+                    <div class="continue-progress-row">
+                        <div class="home-progress-track">
+                            <div class="home-progress-fill" style="width: ${target.percent}%"></div>
+                        </div>
+                        <span class="continue-percent">${toBanglaDigit(target.percent)}% সম্পন্ন</span>
+                    </div>
+                </div>
+                <button type="button" class="continue-btn" onclick="openReader('${target.volId}', '${target.chId}')">${btnText}</button>
+            </div>
+        `;
+    }
+
+    // ২. ভলিউম গ্রিড
+    const grid = document.getElementById("volumeGrid");
+    if (grid) {
+        grid.innerHTML = "";
+        Object.keys(library).forEach(volId => {
+            const vol = library[volId];
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "volume-card" + (volId === selectedHomeVolId ? " active" : "");
+
+            const coverHtml = vol.cover
+                ? `<img src="${vol.cover}" alt="${vol.title}" loading="lazy">`
+                : `<span class="volume-cover-fallback">${vol.title}</span>`;
+
+            card.innerHTML = `
+                <div class="volume-cover">${coverHtml}</div>
+                <div class="volume-meta">
+                    <h3>${vol.title}</h3>
+                    <p>${vol.subtitle ? vol.subtitle + " • " : ""}${toBanglaDigit(vol.chapters.length)}টি অধ্যায়</p>
+                </div>
+            `;
+            card.addEventListener("click", () => {
+                selectedHomeVolId = volId;
+                renderHomeView();
+            });
+            grid.appendChild(card);
+        });
+    }
+
+    // ৩. নির্বাচিত ভলিউমের অধ্যায় তালিকা
+    const vol = getVolume(selectedHomeVolId);
+    const titleEl = document.getElementById("selectedVolTitle");
+    const countEl = document.getElementById("selectedVolCount");
+    const listEl = document.getElementById("homeChapterList");
+
+    if (titleEl) titleEl.textContent = `${vol.title} — অধ্যায়সমূহ`;
+    if (countEl) countEl.textContent = `${toBanglaDigit(vol.chapters.length)}টি অধ্যায়`;
+
+    if (listEl) {
+        listEl.innerHTML = "";
+        vol.chapters.forEach((ch, idx) => {
+            const saved = getSavedProgress(selectedHomeVolId, ch.id);
+            const pct = saved && typeof saved.percent === "number" ? saved.percent : 0;
+
+            let badgeText = "নতুন";
+            let badgeClass = "";
+            if (pct >= 98) {
+                badgeText = "সম্পন্ন ✓";
+                badgeClass = "is-done";
+            } else if (pct > 0) {
+                badgeText = `${toBanglaDigit(pct)}%`;
+                badgeClass = "is-reading";
+            }
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "home-chapter-item";
+            btn.innerHTML = `
+                <div class="hc-left">
+                    <span class="hc-num">${toBanglaDigit(idx + 1)}</span>
+                    <span class="hc-label">${ch.label}</span>
+                </div>
+                <span class="hc-badge ${badgeClass}">${badgeText}</span>
+            `;
+            btn.addEventListener("click", () => openReader(selectedHomeVolId, ch.id));
+            listEl.appendChild(btn);
+        });
+    }
+}
+
+function showHomeView(pushHistory = true) {
+    if (!document.body.classList.contains("view-home")) {
+        flushProgressNow();
+    }
+    toggleChapterPopover(false);
+    document.body.classList.add("view-home");
+    document.title = "বাংলা বুক রিডার";
+
+    if (pushHistory) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("vol");
+        url.searchParams.delete("chapter");
+        window.history.pushState({ view: "home" }, "", url);
+    }
+
+    renderHomeView();
+    window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+async function openReader(volumeId, chapterId = null, pushHistory = true) {
+    document.body.classList.remove("view-home");
+    if (pushHistory) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("vol", volumeId);
+        if (chapterId) url.searchParams.set("chapter", chapterId);
+        window.history.pushState({ view: "reader", vol: volumeId, ch: chapterId }, "", url);
+    }
+    await selectVolume(volumeId, chapterId);
+}
+
+// ব্রাউজার বা মোবাইলের Back বাটন সাপোর্ট
+window.addEventListener("popstate", async () => {
+    const params = new URL(window.location.href).searchParams;
+    const reqVol = params.get("vol");
+    const reqCh = params.get("chapter");
+    if (reqVol && library[reqVol]) {
+        await openReader(reqVol, reqCh, false);
+    } else {
+        showHomeView(false);
+    }
+});
