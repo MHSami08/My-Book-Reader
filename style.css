@@ -1777,6 +1777,75 @@ body.theme-sepia .continue-btn {
     color: var(--thought-color);
 }
 
+/* ===== অধ্যায় তালিকা ===== */
+.home-chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.home-chapter-item {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--page-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    font-family: 'Hind Siliguri', sans-serif;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.home-chapter-item:hover {
+    border-color: var(--accent-color);
+    background: var(--dialogue-bg);
+}
+
+.hc-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hc-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--dialogue-bg);
+    border: 1px solid var(--border-color);
+    display: grid;
+    place-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent-color);
+}
+
+.hc-label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.hc-badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--thought-color);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--dialogue-bg);
+}
+
+.hc-badge.is-done {
+    color: #34d399;
+}
+
+.hc-badge.is-reading {
+    color: var(--accent-color);
+}
+
 @media (max-width: 600px) {
     .continue-card {
         flex-wrap: wrap;
