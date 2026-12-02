@@ -906,7 +906,7 @@ window.addEventListener("keydown", (e) => {
 
 /* ===== সেটিংস ড্রয়ার, ৪টি থিম, ফন্ট, লাইন-হাইট ও অ্যানিমেশন ===== */
 const FONT_MAP = {
-    hind: "'Hind Siliguri', sans-serif",
+    hind: "'Anek Bangla', sans-serif",
     serif: "'Noto Serif Bengali', serif",
     tiro: "'Tiro Bangla', serif"
 };
