@@ -1677,43 +1677,62 @@ body.theme-sepia .continue-btn {
     transform: translateY(-1px);
 }
 
-/* ===== ভলিউম গ্রিড ===== */
+/* ===== Continue Card-এর মিনি কভার ===== */
+.continue-cover {
+    width: 62px;
+    aspect-ratio: 105 / 148;
+    border-radius: 7px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.continue-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ===== ভলিউম গ্রিড (লাইট নভেল পোর্ট্রেট রেশিও) ===== */
 .volume-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 18px;
 }
 
 .volume-card {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 16px;
+    gap: 10px;
+    padding: 10px;
     background: var(--page-bg);
     border: 1.5px solid var(--border-color);
     border-radius: 14px;
     text-align: left;
     color: var(--text-color);
     cursor: pointer;
-    transition: border-color 0.18s, transform 0.18s, background 0.18s;
+    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .volume-card:hover {
     border-color: var(--accent-color);
-    transform: translateY(-2px);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
 }
 
 .volume-card.active {
     border-color: var(--accent-color);
     background: var(--dialogue-bg);
-    box-shadow: 0 0 0 1px var(--accent-color);
+    box-shadow: 0 0 0 1px var(--accent-color), 0 10px 24px rgba(0, 0, 0, 0.24);
 }
 
 .volume-cover {
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 105 / 148; /* অরিজিনাল লাইট নভেল পোর্ট্রেট রেশিও */
     border-radius: 9px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-color) 28%, var(--dialogue-bg)), var(--bg-color));
+    background: linear-gradient(145deg, color-mix(in srgb, var(--accent-color) 26%, var(--dialogue-bg)), var(--bg-color));
     border: 1px solid var(--border-color);
     display: flex;
     align-items: center;
@@ -1725,103 +1744,47 @@ body.theme-sepia .continue-btn {
 .volume-cover img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: cover; /* রেশিও মিলে যাওয়ায় কোনো অংশ কাটবে না */
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.volume-card:hover .volume-cover img {
+    transform: scale(1.03);
 }
 
 .volume-cover-fallback {
     font-family: 'Anek Bangla', 'Hind Siliguri', sans-serif;
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--accent-color);
     opacity: 0.9;
 }
 
+.volume-meta {
+    padding: 2px 4px 4px;
+}
+
 .volume-meta h3 {
     font-family: 'Anek Bangla', 'Hind Siliguri', sans-serif;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 700;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
 }
 
 .volume-meta p {
-    font-size: 12.5px;
-    color: var(--thought-color);
-}
-
-/* ===== অধ্যায় তালিকা ===== */
-.home-chapter-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.home-chapter-item {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    background: var(--page-bg);
-    color: var(--text-color);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    font-family: 'Hind Siliguri', sans-serif;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-}
-
-.home-chapter-item:hover {
-    border-color: var(--accent-color);
-    background: var(--dialogue-bg);
-}
-
-.hc-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.hc-num {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: var(--dialogue-bg);
-    border: 1px solid var(--border-color);
-    display: grid;
-    place-items: center;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--accent-color);
-}
-
-.hc-label {
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.hc-badge {
     font-size: 12px;
-    font-weight: 600;
     color: var(--thought-color);
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--dialogue-bg);
-}
-
-.hc-badge.is-done {
-    color: #34d399;
-}
-
-.hc-badge.is-reading {
-    color: var(--accent-color);
 }
 
 @media (max-width: 600px) {
     .continue-card {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 18px;
+        flex-wrap: wrap;
+        padding: 16px;
+        gap: 14px;
+    }
+    .continue-cover {
+        width: 54px;
     }
     .continue-btn {
         width: 100%;
@@ -1829,6 +1792,9 @@ body.theme-sepia .continue-btn {
     }
     .volume-grid {
         grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+        gap: 12px;
+    }
+    .volume-card {
+        padding: 8px;
     }
 }
