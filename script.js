@@ -3,7 +3,7 @@ const library = {
     "vol9": {
         title: "ভলিউম ৯",
         subtitle: "নির্বাচিত অধ্যায়সমূহ",
-        cover: "", // যেমন: "images/vol9/cover.jpg"
+        cover: "images/vol9/cover.jpg",
         contentBase: "content/vol9/",
         imageBase: "images/vol9/",
         chapters: [
@@ -14,7 +14,7 @@ const library = {
     "vol10": {
         title: "ভলিউম ১০",
         subtitle: "সম্পূর্ণ ভলিউম",
-        cover: "", // যেমন: "images/vol10/cover.jpg"
+        cover: "images/vol10/cover.jpg",
         contentBase: "content/vol10/",
         imageBase: "images/vol10/",
         chapters: [
