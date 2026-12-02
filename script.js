@@ -2,18 +2,19 @@
 const library = {
     "vol9": {
         title: "ভলিউম ৯",
+        subtitle: "নির্বাচিত অধ্যায়সমূহ",
+        cover: "", // যেমন: "images/vol9/cover.jpg"
         contentBase: "content/vol9/",
         imageBase: "images/vol9/",
         chapters: [
-            // { id: "prologue", label: "প্রস্তাবনা", file: "vol9-prologue.json" },
-            // { id: "chapter-1", label: "অধ্যায় ১", file: "vol9-chapter-1-with-speakers.json" },
-            // { id: "chapter-2", label: "অধ্যায় ২", file: "vol9-chapter-2-with-speakers.json" },
             { id: "chapter-3", label: "অধ্যায় ৩", file: "vol9-chapter-3-with-speakers.json" },
             { id: "chapter-4", label: "অধ্যায় ৪", file: "vol9-chapter-4-with-speakers.json" }
         ]
     },
     "vol10": {
         title: "ভলিউম ১০",
+        subtitle: "সম্পূর্ণ ভলিউম",
+        cover: "", // যেমন: "images/vol10/cover.jpg"
         contentBase: "content/vol10/",
         imageBase: "images/vol10/",
         chapters: [
