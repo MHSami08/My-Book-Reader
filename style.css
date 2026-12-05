@@ -477,8 +477,12 @@ body.page-mode .status-nav-btn { display: inline-flex; }
 
 @media (max-width: 480px) {
     .reader-page {
-        font-size: min(var(--font-size), 16px);
-        line-height: 1.85;
+        font-size: var(--font-size);
+        line-height: var(--line-height);
+        padding: 28px 16px;
+    }
+    .reader-page p {
+        text-align: left;
     }
     .reader-page .dialogue,
     .reader-page .thought { margin-left: 0.35em; }
