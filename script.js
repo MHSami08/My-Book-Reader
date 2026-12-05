@@ -641,7 +641,7 @@ function jumpToNextHighlight() {
 }
 
 function changeFontSize(delta) {
-    currentSize = Math.min(22, Math.max(12, +(currentSize + delta).toFixed(1)));
+    currentSize = Math.min(28, Math.max(12, +(currentSize + delta).toFixed(1)));
     document.documentElement.style.setProperty("--font-size", currentSize + "px");
     try { localStorage.setItem("reader_font_size", currentSize); } catch (e) {}
     if (readMode === "page") setTimeout(() => recalculatePages(true), 50);
@@ -716,7 +716,7 @@ window.addEventListener("load", async () => {
         if (localStorage.getItem("highlights") === "off") toggleHighlights();
         if (localStorage.getItem("reader_theme") === "light") document.body.classList.add("light-mode");
         const savedFont = parseFloat(localStorage.getItem("reader_font_size"));
-        if (savedFont >= 12 && savedFont <= 22) {
+        if (savedFont >= 12 && savedFont <= 28) {
             currentSize = savedFont;
             document.documentElement.style.setProperty("--font-size", currentSize + "px");
         }
