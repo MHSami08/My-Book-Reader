@@ -324,7 +324,16 @@ function updateStatusUI(current, total, percent) {
 function syncViewportWidth() {
     const vp = document.getElementById("pageViewport");
     if (!vp) return 820;
-    const w = vp.clientWidth || window.innerWidth;
+    // clientWidth পূর্ণসংখ্যায় রাউন্ড হয়, ফলে প্রতি পৃষ্ঠায় সামান্য ভুল জমে
+    // শেষের দিকের পৃষ্ঠায় ডানে ফাঁক বেড়ে যায়। তাই দশমিকসহ সঠিক প্রস্থ নেওয়া হচ্ছে।
+    let w = vp.clientWidth || window.innerWidth;
+    try {
+        const cs = getComputedStyle(vp);
+        const exact = vp.getBoundingClientRect().width
+            - (parseFloat(cs.borderLeftWidth) || 0)
+            - (parseFloat(cs.borderRightWidth) || 0);
+        if (exact > 0) w = exact;
+    } catch (e) {}
     document.documentElement.style.setProperty("--vp-width", w + "px");
     return w;
 }
