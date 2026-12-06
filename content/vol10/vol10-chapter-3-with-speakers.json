@@ -288,7 +288,7 @@
 {"type": "dialogue", "chapter": "Chapter 3", "speaker": "মাহো", "text": "“এই, হিমারিন! এবার কী করব, আইল্যাশ এক্সটেনশন নাকি কার্লার?”"},
 {"type": "dialogue", "chapter": "Chapter 3", "speaker": "হিমারি", "text": "“আরে, ভালো বলেছ! সত্যিই করতে চাইলে কার্লারই ভালো হবে!”"},
 {"type": "narration", "chapter": "Chapter 3", "text": "আয়রনের ছোট সংস্করণের মতো দেখতে সরঞ্জামগুলো বের করে সাইতোর চোখের কাছে নিয়ে এল হিমারি। সর্বশক্তি দিয়ে বাঁধন থেকে পালানোর চেষ্টা করল সে।"},
-{"type": "image", "chapter": "Chapter 3", "src": "images/saito_makeup_session_2.webp", "caption": "হিমারি, মাহো, আকানে ও শিসেই মিলে সাইতোকে মেকআপ ও চুল স্টাইল করার সময় বিব্রত সাইতো।"},
+{"type": "image", "chapter": "Chapter 3", "src": "images/chapter3_saito_makeup_session.webp", "caption": "হিমারি, মাহো, আকানে ও শিসেই মিলে সাইতোকে মেকআপ ও চুল স্টাইল করার সময় বিব্রত সাইতো।"},
 {"type": "dialogue", "chapter": "Chapter 3", "speaker": "সাইতো", "text": "“থ-থামো! এসব কোরো না! আমার চোখের সাথে তোমরা এটা করতে পারো না...!”"},
 {"type": "dialogue", "chapter": "Chapter 3", "speaker": "হিমারি", "text": "“ভয় লাগছে বুঝতে পারছি, কিন্তু সব মেয়েই তো এটা করে, জানো?”"},
 {"type": "dialogue", "chapter": "Chapter 3", "speaker": "সাইতো", "text": "“গ্যাআআআআআআআহ্!”"},
