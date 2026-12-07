@@ -407,7 +407,7 @@
 {"type": "highlight", "style": "intense", "note": "টেনরিউ: “এই দুনিয়া তোমার শত্রু না”"},
 {"type": "narration", "chapter": "Chapter 4", "text": "সাইতোর কাছে এগিয়ে গিয়ে কাঁধে এক হাত রাখল টেনরিউ। বলিরেখায় ভরা সেই হাতটা উষ্ণ আর আশ্বাসদায়ক মনে হতেই প্রথমবারের মতো তা অনুভব করল সাইতো। আর এরপর আগে কখনো না দেখা এক কোমল অভিব্যক্তিতে বলল টেনরিউ—"},
 {"type": "dialogue", "chapter": "Chapter 4", "speaker": "টেনরিউ", "text": "“সাইতো... এই দুনিয়া তোমার শত্রু না। অসংখ্য মানুষ তোমার খেয়াল রাখে। তাই তোমার এই ক্ষমতাটা তাদের জন্যই কাজে লাগিয়ো।”"},
-{"type": "image", "chapter": "Chapter 4", "src": "images/chapter4_tenryuu_saito_talk.jpg", "caption": "টেনরিউর সাথে সাইতোর কথোপকথনের দৃশ্য।"},
+ {"type": "image", "chapter": "Chapter 4", "src": "images/ch4_tenryuu_saito_talk.jpg", "caption": "টেনরিউর সাথে সাইতোর কথোপকথনের দৃশ্য।"},
 {"type": "dialogue", "chapter": "Chapter 4", "speaker": "সাইতো", "text": "“সত্যিই দারুণ খেলেছ, দাদু।”"},
 {"type": "dialogue", "chapter": "Chapter 4", "speaker": "টেনরিউ", "text": "“রাগ পুষে রাখতে চাইলে আমাকেই রাখো।”"},
 {"type": "dialogue", "chapter": "Chapter 4", "speaker": "টেনরিউ", "text": "“ওই ভূমিকাটা পালন করার অভ্যাস আছেই।”"},
