@@ -1235,6 +1235,15 @@ function renderHomeView() {
             `;
             btn.addEventListener("click", () => openReader(selectedHomeVolId, ch.id));
             listEl.appendChild(btn);
+                        isChapterCached(selectedHomeVolId, ch.id).then(cached => {
+                if (cached) {
+                    const badgeWrap = btn.querySelector(".hc-left");
+                    const pill = document.createElement("span");
+                    pill.className = "hc-offline-pill";
+                    pill.textContent = "অফলাইন ✓";
+                    badgeWrap.appendChild(pill);
+                }
+            });
         });
     }
 }
