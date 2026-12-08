@@ -190,6 +190,23 @@ function createParagraphElement(p, volumeId) {
             e.stopPropagation();
             openLightbox(img.src, p.caption || "");
         });
+                img.addEventListener("error", () => {
+            if (figure.querySelector(".img-offline-fallback")) return;
+            img.style.display = "none";
+            const fb = document.createElement("div");
+            fb.className = "img-offline-fallback";
+            fb.innerHTML = `
+                <span>ছবিটি এখনো অফলাইনে সেভ হয়নি</span>
+                <button type="button" class="img-retry-btn">আবার চেষ্টা করুন</button>
+            `;
+            fb.querySelector(".img-retry-btn").addEventListener("click", (e) => {
+                e.stopPropagation();
+                fb.remove();
+                img.style.display = "";
+                img.src = resolveImageSrc(p.src, volumeId) + "?retry=" + Date.now();
+            });
+            figure.prepend(fb);
+        });
         figure.appendChild(img);
 
         if (p.caption) {
