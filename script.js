@@ -1262,3 +1262,143 @@ window.addEventListener("popstate", async () => {
         showHomeView(false);
     }
 });
+
+/* ===== অফলাইন-ফার্স্ট ক্যাশ ও প্রিক্যাশ ম্যানেজার ===== */
+const OFFLINE_CONTENT_CACHE = "mh-reader-content-v1";
+const OFFLINE_MEDIA_CACHE = "mh-reader-media-v1";
+
+// ব্রাউজারকে অনুরোধ করা যেন স্টোরেজ কম হলে অটো-ডিলিট না করে
+if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+}
+
+// অধ্যায় খোলার সাথে সাথেই সব ছবি ব্যাকগ্রাউন্ডে ক্যাশ করা
+async function precacheChapterAssets(paragraphs, volumeId) {
+    if (!("caches" in window)) return;
+    try {
+        const mediaCache = await caches.open(OFFLINE_MEDIA_CACHE);
+        const vol = getVolume(volumeId);
+        const urls = new Set();
+
+        if (vol.cover) urls.add(vol.cover);
+        paragraphs.forEach(p => {
+            if (p.type === "image" && p.src) {
+                urls.add(resolveImageSrc(p.src, volumeId));
+            }
+        });
+
+        for (const url of urls) {
+            const exists = await mediaCache.match(url);
+            if (!exists) {
+                const res = await fetch(url).catch(() => null);
+                if (res && res.ok) await mediaCache.put(url, res);
+            }
+        }
+        updateOfflineStorageStat();
+    } catch (e) {}
+}
+
+// নির্দিষ্ট অধ্যায় অফলাইনে সেভ আছে কি না চেক করা
+async function isChapterCached(volumeId, chapterId) {
+    if (!("caches" in window)) return false;
+    try {
+        const vol = getVolume(volumeId);
+        const ch = getChapterObj(volumeId, chapterId);
+        const cache = await caches.open(OFFLINE_CONTENT_CACHE);
+        const match = await cache.match(vol.contentBase + ch.file);
+        return !!match;
+    } catch (e) {
+        return false;
+    }
+}
+
+// নির্বাচিত পুরো ভলিউম (সব অধ্যায় + সব ছবি) এক ক্লিকে অফলাইনে সেভ করা
+async function downloadCurrentVolumeOffline() {
+    if (!("caches" in window)) {
+        showNetToast("এই ব্রাউজারে অফলাইন ক্যাশ সাপোর্ট নেই");
+        return;
+    }
+    if (!navigator.onLine) {
+        showNetToast("অফলাইনে সেভ করতে ইন্টারনেট সংযোগ প্রয়োজন");
+        return;
+    }
+
+    const btn = document.getElementById("offlineVolBtn");
+    const vol = getVolume(selectedHomeVolId);
+    if (!vol || !btn) return;
+
+    btn.disabled = true;
+    const contentCache = await caches.open(OFFLINE_CONTENT_CACHE);
+    const mediaCache = await caches.open(OFFLINE_MEDIA_CACHE);
+
+    try {
+        // কভার সেভ
+        if (vol.cover && !(await mediaCache.match(vol.cover))) {
+            const covRes = await fetch(vol.cover).catch(() => null);
+            if (covRes && covRes.ok) await mediaCache.put(vol.cover, covRes);
+        }
+
+        const totalCh = vol.chapters.length;
+        for (let i = 0; i < totalCh; i++) {
+            const ch = vol.chapters[i];
+            btn.textContent = `সেভ হচ্ছে (${toBanglaDigit(i + 1)}/${toBanglaDigit(totalCh)})...`;
+
+            const jsonUrl = vol.contentBase + ch.file;
+            const res = await fetch(jsonUrl);
+            if (!res.ok) continue;
+
+            await contentCache.put(jsonUrl, res.clone());
+            const paragraphs = await res.json();
+
+            if (Array.isArray(paragraphs)) {
+                await precacheChapterAssets(paragraphs, selectedHomeVolId);
+            }
+        }
+
+        btn.textContent = "অফলাইনে প্রস্তুত ✓";
+        btn.classList.add("is-saved");
+        showNetToast(`${vol.title}-এর সব অধ্যায় ও ছবি অফলাইনে সেভ হয়েছে`);
+        renderHomeView();
+        updateOfflineStorageStat();
+    } catch (e) {
+        btn.textContent = "আবার চেষ্টা করুন";
+        showNetToast("সব ফাইল সেভ করা যায়নি, আবার চেষ্টা করুন");
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+// স্টোরেজ সাইজ হিসাব ও ক্যাশ ক্লিয়ার
+async function updateOfflineStorageStat() {
+    const el = document.getElementById("offlineStorageStat");
+    if (!el || !("caches" in window)) return;
+    try {
+        const cCache = await caches.open(OFFLINE_CONTENT_CACHE);
+        const mCache = await caches.open(OFFLINE_MEDIA_CACHE);
+        const chCount = (await cCache.keys()).length;
+        const imgCount = (await mCache.keys()).length;
+
+        let sizeText = "";
+        if (navigator.storage && navigator.storage.estimate) {
+            const est = await navigator.storage.estimate();
+            if (est.usage) {
+                const mb = (est.usage / (1024 * 1024)).toFixed(1);
+                sizeText = ` • ${toBanglaDigit(mb)} MB`;
+            }
+        }
+        el.textContent = `${toBanglaDigit(chCount)} অধ্যায়, ${toBanglaDigit(imgCount)} ছবি${sizeText}`;
+    } catch (e) {
+        el.textContent = "উপলব্ধ নয়";
+    }
+}
+
+async function clearOfflineMediaCache() {
+    if (!confirm("অফলাইনে সেভ করা সব অধ্যায় ও ছবি মুছে ফেলতে চান?")) return;
+    await caches.delete(OFFLINE_CONTENT_CACHE);
+    await caches.delete(OFFLINE_MEDIA_CACHE);
+    showNetToast("অফলাইন ডেটা মুছে ফেলা হয়েছে");
+    updateOfflineStorageStat();
+    renderHomeView();
+}
+
+window.addEventListener("load", updateOfflineStorageStat);
