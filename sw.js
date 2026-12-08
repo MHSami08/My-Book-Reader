@@ -1,4 +1,4 @@
-const SHELL_CACHE = "mh-reader-shell-v3";
+const SHELL_CACHE = "mh-reader-shell-v4";
 const CONTENT_CACHE = "mh-reader-content-v1";
 const MEDIA_CACHE = "mh-reader-media-v1";
 
@@ -58,14 +58,21 @@ async function staleWhileRevalidate(request, cacheName) {
 // Helper: স্ট্রিক্ট ক্যাশ-ফার্স্ট (ছবি ও ফন্টের জন্য)
 async function cacheFirst(request, cacheName) {
     const cache = await caches.open(cacheName);
-    const cached = await cache.match(request);
+async function cacheFirst(request, cacheName) {
+    const cache = await caches.open(cacheName);
+    const cached = await cache.match(request, { ignoreSearch: true });
     if (cached) return cached;
 
-    const res = await fetch(request);
-    if (res && (res.ok || res.type === "opaque")) {
-        cache.put(request, res.clone());
+    try {
+        const res = await fetch(request);
+        if (res && (res.ok || res.type === "opaque")) {
+            const cleanUrl = request.url.split("?")[0];
+            cache.put(cleanUrl, res.clone());
+        }
+        return res;
+    } catch (e) {
+        return new Response("", { status: 503, statusText: "Offline" });
     }
-    return res;
 }
 
 self.addEventListener("fetch", (event) => {
