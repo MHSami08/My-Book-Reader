@@ -522,6 +522,7 @@ async function selectChapter(volumeId, chapterId) {
         if (requestId !== loadRequestId) return;
 
         renderReader(paragraphs, volumeId);
+        precacheChapterAssets(paragraphs, volumeId);
         reader.removeAttribute("aria-busy");
         currentPage = 1;
 
