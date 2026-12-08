@@ -51,9 +51,15 @@
             <!-- নির্বাচিত ভলিউমের অধ্যায় তালিকা -->
             <section class="home-section" aria-label="অধ্যায় তালিকা">
                 <div class="home-section-head">
-                    <h2 id="selectedVolTitle" class="home-section-title">অধ্যায়সমূহ</h2>
-                    <span id="selectedVolCount" class="home-count-badge"></span>
+                  <h2 id="selectedVolTitle" class="home-section-title">অধ্যায়সমূহ</h2>
+                <div class="home-section-actions">
+                  <span id="selectedVolCount" class="home-count-badge"></span>
+                    <button type="button" id="offlineVolBtn" class="offline-save-btn" onclick="downloadCurrentVolumeOffline()">
+                      অফলাইনে সেভ করুন
+                    </button>
                 </div>
+                </div>
+
                 <div id="homeChapterList" class="home-chapter-list"></div>
             </section>
         </main>
