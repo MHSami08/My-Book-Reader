@@ -1208,6 +1208,18 @@ function renderHomeView() {
     if (countEl) countEl.textContent = `${toBanglaDigit(vol.chapters.length)}টি অধ্যায়`;
 
     if (listEl) {
+            const offBtn = document.getElementById("offlineVolBtn");
+    if (offBtn) {
+        offBtn.textContent = "অফলাইনে সেভ করুন";
+        offBtn.classList.remove("is-saved");
+        Promise.all(vol.chapters.map(c => isChapterCached(selectedHomeVolId, c.id))).then(results => {
+            if (results.length && results.every(Boolean)) {
+                offBtn.textContent = "অফলাইনে প্রস্তুত ✓";
+                offBtn.classList.add("is-saved");
+            }
+        });
+    }
+        
         listEl.innerHTML = "";
         vol.chapters.forEach((ch, idx) => {
             const saved = getSavedProgress(selectedHomeVolId, ch.id);
