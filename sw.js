@@ -1,4 +1,4 @@
-const SHELL_CACHE = "mh-reader-shell-v4";
+const SHELL_CACHE = "mh-reader-shell-v5";
 const CONTENT_CACHE = "mh-reader-content-v1";
 const MEDIA_CACHE = "mh-reader-media-v1";
 
