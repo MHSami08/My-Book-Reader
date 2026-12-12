@@ -1,4 +1,4 @@
-const SHELL_CACHE = "mh-reader-shell-v6";
+const SHELL_CACHE = "mh-reader-shell-v5";
 const CONTENT_CACHE = "mh-reader-content-v1";
 const MEDIA_CACHE = "mh-reader-media-v1";
 
@@ -8,7 +8,11 @@ const CORE_ASSETS = [
     "./style.css",
     "./script.js",
     "./manifest.webmanifest",
-    "./icon.svg"
+    "./icon.svg",
+    "./icon-192.png",
+    "./icon-512.png",
+    "./icon-192-maskable.png",
+    "./icon-512-maskable.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -76,12 +80,6 @@ async function cacheFirst(request, cacheName) {
 self.addEventListener("fetch", (event) => {
     if (event.request.method !== "GET") return;
     const url = new URL(event.request.url);
-
-    // ০. অ্যাপ আইকনগুলো SHELL_CACHE-এ থাকবে যাতে আইকন বদলালে সহজেই আপডেট হয়
-    if (/\/icon(-192|-512)?\.(svg|png)$/i.test(url.pathname)) {
-        event.respondWith(staleWhileRevalidate(event.request, SHELL_CACHE));
-        return;
-    }
 
     // ১. ছবি ও গুগল ফন্ট: স্ট্রিক্ট Cache-First
     const isImage = event.request.destination === "image" || /\.(png|jpe?g|webp|gif|svg|avif)$/i.test(url.pathname);
